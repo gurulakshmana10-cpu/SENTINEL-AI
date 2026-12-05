@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Recovery Management{% endblock %}
+{% block page_title %}Recovery Management &amp; Developer Approval{% endblock %}
+{% block page_subtitle %}Explicit developer approval is mandatory before any authorized recovery action executes{% endblock %}
+
+{% block content %}
+<div class="alert alert-info border-info-subtle bg-dark bg-opacity-75 d-flex align-items-center gap-3 mb-4">
+  <i class="bi bi-shield-lock-fill fs-4 text-info"></i>
+  <div class="small">
+    <strong>Human-in-the-Loop Safety Policy:</strong> Voice commands and AI suggestions cannot trigger recovery automatically.
+    Automated recovery is restricted strictly to the authorized local demo service and runs only after clicking <strong>APPROVE RECOVERY</strong>.
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h6 class="mb-0 fw-semibold"><i class="bi bi-wrench-adjustable-circle-fill me-2 text-warning"></i>Recovery Approval Queue &amp; Execution Log</h6>
+  <button class="btn btn-sm btn-outline-info" id="refreshRecoveryBtn" type="button">
+    <i class="bi bi-arrow-clockwise me-1"></i>Refresh Queue
+  </button>
+</div>
+
+<div id="recoveryQueueContainer" class="row g-3">
+  <div class="col-12">
+    <div class="sentinel-card text-center text-secondary py-5">Loading recovery queue...</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/incidents.js') }}"></script>
+{% endblock %}

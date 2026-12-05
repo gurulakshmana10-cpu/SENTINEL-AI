@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block page_subtitle %}Configure Adaption AI, monitoring intervals, voice alerts, and inspect system health{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- AI Settings -->
+  <div class="col-lg-6">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-cpu-fill me-2 text-info"></i>Adaption AI Configuration</h6>
+        <span id="setAiBadge" class="status-badge badge-grey">Checking...</span>
+      </div>
+      <div class="small text-secondary mb-3">
+        <div><strong>Provider:</strong> Adaption Labs</div>
+        <div class="mt-1"><strong>Model:</strong> <code id="setAiModel">qwen3.5-397b</code></div>
+        <div class="mt-1"><strong>Credential Source:</strong> Environment variable <code>ADAPTION_API_KEY</code> (never exposed to browser)</div>
+      </div>
+      <div class="alert alert-secondary small py-2 mb-3" id="setAiConnMsg">
+        Click "Test Connectivity" to verify live API access with Adaption Labs.
+      </div>
+      <button class="btn btn-outline-info btn-sm" id="setTestAiBtn" type="button">
+        <i class="bi bi-plug-fill me-1"></i>Test Connectivity
+      </button>
+    </div>
+  </div>
+
+  <!-- Application & DB Status -->
+  <div class="col-lg-6">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-server me-2 text-primary"></i>Application &amp; Database Status</h6>
+        <span id="setAppBadge" class="status-badge badge-green">Healthy</span>
+      </div>
+      <div class="small text-secondary">
+        <div class="mb-2"><strong>Application Version:</strong> <span id="setAppVersion">1.0.0</span></div>
+        <div class="mb-2"><strong>SQLite Database Status:</strong> <span id="setDbStatus">Checking...</span></div>
+        <div class="mb-2"><strong>Background Scheduler:</strong> <span id="setSchedStatus">Checking...</span></div>
+        <div class="mb-0"><strong>Authorized Local Demo URL:</strong> <code id="setDemoUrl">http://127.0.0.1:5050</code></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monitoring Settings -->
+  <div class="col-lg-6">
+    <div class="sentinel-card h-100">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-activity me-2 text-success"></i>Monitoring Settings</h6>
+      <form id="monitoringSettingsForm">
+        <div class="mb-3">
+          <label class="form-label small text-secondary" for="setDefaultInterval">Default Monitoring Interval (seconds)</label>
+          <input type="number" class="form-control" id="setDefaultInterval" min="5" max="3600" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-secondary" for="setRequestTimeout">HTTP Request Timeout (seconds)</label>
+          <input type="number" class="form-control" id="setRequestTimeout" min="1" max="60" required>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="setMonitoringEnabled">
+          <label class="form-check-label small" for="setMonitoringEnabled">Enable Background Website Monitoring</label>
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">
+          <i class="bi bi-save me-1"></i>Save Monitoring Settings
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Voice Settings -->
+  <div class="col-lg-6">
+    <div class="sentinel-card h-100">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-volume-up-fill me-2 text-warning"></i>Voice Assistant &amp; Alert Settings</h6>
+      <form id="voiceSettingsForm">
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="setAssistantEnabled">
+          <label class="form-check-label small" for="setAssistantEnabled">Enable Sentinel Voice Assistant</label>
+        </div>
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="setAutoAlertsEnabled">
+          <label class="form-check-label small" for="setAutoAlertsEnabled">Enable Automatic Spoken Failure &amp; Recovery Alerts</label>
+        </div>
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="setVoiceMuted">
+          <label class="form-check-label small" for="setVoiceMuted">Mute All Spoken Audio</label>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="setNotifSound">
+          <label class="form-check-label small" for="setNotifSound">Play Notification Chime</label>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-secondary" for="setSpeechRate">Speech Rate: <strong id="setSpeechRateVal">1.0x</strong></label>
+          <input type="range" class="form-range" id="setSpeechRate" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-secondary" for="setVoiceSelect">Preferred Browser Speech Voice</label>
+          <select class="form-select form-select-sm" id="setVoiceSelect">
+            <option value="">System Default Voice</option>
+          </select>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary btn-sm" type="submit">
+            <i class="bi bi-save me-1"></i>Save Voice Settings
+          </button>
+          <button class="btn btn-outline-info btn-sm" id="testVoicePlaybackBtn" type="button">
+            <i class="bi bi-play-fill me-1"></i>Test Voice
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const { showToast, speakText, reloadVoiceSettings } = window.SentinelUI;
+
+  function populateVoices(selectedVoice) {
+    const sel = document.getElementById("setVoiceSelect");
+    if (!sel || !("speechSynthesis" in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    sel.innerHTML = '<option value="">System Default Voice</option>';
+    voices.forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v.name;
+      opt.textContent = `${v.name} (${v.lang})`;
+      if (v.name === selectedVoice) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function loadAllSettings() {
+    const res = await fetch("/api/settings");
+    if (!res.ok) return;
+    const data = await res.json();
+
+    // AI
+    const ai = data.ai || {};
+    document.getElementById("setAiModel").textContent = ai.model || "qwen3.5-397b";
+    const aiBadge = document.getElementById("setAiBadge");
+    if (ai.configured) {
+      aiBadge.className = "status-badge badge-green";
+      aiBadge.textContent = "API Key Configured";
+    } else {
+      aiBadge.className = "status-badge badge-orange";
+      aiBadge.textContent = "API Key Missing";
+      document.getElementById("setAiConnMsg").textContent =
+        "ADAPTION_API_KEY is not set. Add it to .env and restart Sentinel AI.";
+    }
+
+    // App
+    const app = data.application || {};
+    document.getElementById("setAppVersion").textContent = app.version || "1.0.0";
+    document.getElementById("setDbStatus").textContent = app.database_status || "unknown";
+    document.getElementById("setSchedStatus").textContent = app.scheduler_status || "unknown";
+    document.getElementById("setDemoUrl").textContent = app.demo_service_url || "";
+
+    // Monitoring
+    const m = data.monitoring || {};
+    document.getElementById("setDefaultInterval").value = m.default_interval ?? 15;
+    document.getElementById("setRequestTimeout").value = m.request_timeout ?? 8;
+    document.getElementById("setMonitoringEnabled").checked = Boolean(m.monitoring_enabled);
+
+    // Voice
+    const v = data.voice || {};
+    document.getElementById("setAssistantEnabled").checked = Boolean(v.assistant_enabled);
+    document.getElementById("setAutoAlertsEnabled").checked = Boolean(v.auto_alerts_enabled);
+    document.getElementById("setVoiceMuted").checked = Boolean(v.muted);
+    document.getElementById("setNotifSound").checked = Boolean(v.notification_sound_enabled);
+    document.getElementById("setSpeechRate").value = v.speech_rate ?? 1.0;
+    document.getElementById("setSpeechRateVal").textContent = `${v.speech_rate ?? 1.0}x`;
+    populateVoices(v.voice_name || "");
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => populateVoices(v.voice_name || "");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadAllSettings();
+
+    document.getElementById("setSpeechRate")?.addEventListener("input", (e) => {
+      document.getElementById("setSpeechRateVal").textContent = `${e.target.value}x`;
+    });
+
+    document.getElementById("setTestAiBtn")?.addEventListener("click", async () => {
+      const btn = document.getElementById("setTestAiBtn");
+      const msgBox = document.getElementById("setAiConnMsg");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Testing...';
+      try {
+        const res = await fetch("/api/ai/test", { method: "POST" });
+        const data = await res.json();
+        msgBox.textContent = data.message;
+        msgBox.className = `alert small py-2 mb-3 ${data.connected ? "alert-success" : "alert-warning"}`;
+        showToast("Adaption AI Test", data.message, data.connected ? "success" : "warning");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-plug-fill me-1"></i>Test Connectivity';
+      }
+    });
+
+    document.getElementById("monitoringSettingsForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/settings/monitoring", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          default_interval: Number(document.getElementById("setDefaultInterval").value),
+          request_timeout: Number(document.getElementById("setRequestTimeout").value),
+          monitoring_enabled: document.getElementById("setMonitoringEnabled").checked,
+        }),
+      });
+      const data = await res.json();
+      showToast("Monitoring Settings", data.message || data.error, res.ok ? "success" : "error");
+    });
+
+    document.getElementById("voiceSettingsForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch("/api/voice/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assistant_enabled: document.getElementById("setAssistantEnabled").checked,
+          auto_alerts_enabled: document.getElementById("setAutoAlertsEnabled").checked,
+          muted: document.getElementById("setVoiceMuted").checked,
+          notification_sound_enabled: document.getElementById("setNotifSound").checked,
+          speech_rate: Number(document.getElementById("setSpeechRate").value),
+          voice_name: document.getElementById("setVoiceSelect").value,
+        }),
+      });
+      const data = await res.json();
+      await reloadVoiceSettings();
+      showToast("Voice Settings", data.message || "Saved.", res.ok ? "success" : "error");
+    });
+
+    document.getElementById("testVoicePlaybackBtn")?.addEventListener("click", () => {
+      speakText("Sentinel AI voice alert system is online and ready.", true);
+    });
+  });
+})();
+</script>
+{% endblock %}

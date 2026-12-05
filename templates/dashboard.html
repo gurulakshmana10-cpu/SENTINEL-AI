@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block page_title %}Operations Overview{% endblock %}
+{% block page_subtitle %}Live infrastructure health, incident telemetry, and self-healing verification{% endblock %}
+
+{% block content %}
+<!-- Demo Environment Quick Control Bar -->
+<div class="sentinel-card mb-4 border-primary-subtle" style="background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(17,28,51,0.95));">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary">DEMO ENVIRONMENT</span>
+        <h6 class="mb-0 fw-semibold">Local Demo Service Monitor &amp; Failure Simulator</h6>
+      </div>
+      <div class="small text-secondary mt-1" id="demoStatusText">Checking local demo service status...</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-sm btn-outline-info" id="demoRegisterBtn" type="button">
+        <i class="bi bi-plus-circle me-1"></i>Register Demo Site
+      </button>
+      <button class="btn btn-sm btn-outline-danger" id="demoTrigger503Btn" type="button">
+        <i class="bi bi-bug-fill me-1"></i>Trigger HTTP 503 Failure
+      </button>
+      <button class="btn btn-sm btn-outline-warning" id="demoTrigger500Btn" type="button">
+        <i class="bi bi-lightning-fill me-1"></i>Trigger HTTP 500 Failure
+      </button>
+      <a href="{{ url_for('sentinel.page_recovery') }}" class="btn btn-sm btn-primary">
+        <i class="bi bi-shield-check me-1"></i>Review &amp; Approve Recoveries
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 6 KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Total Websites</div>
+          <div class="kpi-value text-light" id="kpiTotalWebsites">0</div>
+        </div>
+        <div class="kpi-icon bg-primary bg-opacity-25 text-primary"><i class="bi bi-globe2"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Healthy Websites</div>
+          <div class="kpi-value text-success" id="kpiHealthyWebsites">0</div>
+        </div>
+        <div class="kpi-icon bg-success bg-opacity-25 text-success"><i class="bi bi-check-circle-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Websites with Errors</div>
+          <div class="kpi-value text-danger" id="kpiErrorWebsites">0</div>
+        </div>
+        <div class="kpi-icon bg-danger bg-opacity-25 text-danger"><i class="bi bi-x-octagon-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Pending Approvals</div>
+          <div class="kpi-value text-warning" id="kpiPendingApprovals">0</div>
+        </div>
+        <div class="kpi-icon bg-warning bg-opacity-25 text-warning"><i class="bi bi-hourglass-split"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Total Incidents</div>
+          <div class="kpi-value text-info" id="kpiTotalIncidents">0</div>
+        </div>
+        <div class="kpi-icon bg-info bg-opacity-25 text-info"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Successful Recoveries</div>
+          <div class="kpi-value text-success" id="kpiSuccessfulRecoveries">0</div>
+        </div>
+        <div class="kpi-icon bg-success bg-opacity-25 text-success"><i class="bi bi-arrow-repeat"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Chart.js Visualizations -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-pie-chart-fill me-2 text-primary"></i>Website Health Distribution</h6>
+      </div>
+      <div class="chart-box">
+        <canvas id="healthDistributionChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-graph-up me-2 text-info"></i>Website Uptime &amp; Response Trends</h6>
+        <span class="small text-secondary">Latest 30 checks</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="uptimeTrendsChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-bar-chart-fill me-2 text-danger"></i>Incident Statistics by Error Type</h6>
+      </div>
+      <div class="chart-box">
+        <canvas id="incidentStatsChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-shield-fill-check me-2 text-success"></i>Recovery Statistics</h6>
+      </div>
+      <div class="chart-box">
+        <canvas id="recoveryStatsChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pending Approvals & Recent Incidents -->
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-person-check-fill me-2 text-warning"></i>Pending Developer Approvals</h6>
+        <a href="{{ url_for('sentinel.page_recovery') }}" class="btn btn-sm btn-outline-warning">Open Queue</a>
+      </div>
+      <div id="dashPendingApprovals">
+        <div class="empty-state py-4">
+          <i class="bi bi-check2-all"></i>
+          <div class="small">No pending recovery approvals.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="sentinel-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-activity me-2 text-primary"></i>Recent Incidents</h6>
+        <a href="{{ url_for('sentinel.page_incidents') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="sentinel-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Website</th>
+              <th>Error</th>
+              <th>AI Status</th>
+              <th>Recovery</th>
+            </tr>
+          </thead>
+          <tbody id="dashRecentIncidentsBody">
+            <tr><td colspan="5" class="text-center text-secondary py-4">Loading incidents...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

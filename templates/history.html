@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Incident History{% endblock %}
+{% block page_title %}Incident History &amp; Audit Trail{% endblock %}
+{% block page_subtitle %}Search, filter, and inspect complete incident, AI diagnosis, approval, and verification records{% endblock %}
+
+{% block content %}
+<div class="sentinel-card mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small text-secondary">Search</label>
+      <input type="text" class="form-control form-control-sm" id="histSearch" placeholder="Website, error, root cause...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">Recovery Status</label>
+      <select class="form-select form-select-sm" id="histStatus">
+        <option value="">All</option>
+        <option value="recovered">Recovered</option>
+        <option value="waiting_approval">Waiting Approval</option>
+        <option value="rejected">Rejected</option>
+        <option value="failed">Failed</option>
+        <option value="manual_required">Manual Required</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">From Date</label>
+      <input type="date" class="form-control form-control-sm" id="histDateFrom">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">To Date</label>
+      <input type="date" class="form-control form-control-sm" id="histDateTo">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small text-secondary">Sort By</label>
+      <select class="form-select form-select-sm" id="histSortBy">
+        <option value="detected_at">Detected Time</option>
+        <option value="website_name">Website Name</option>
+        <option value="error_type">Error Type</option>
+        <option value="recovery_status">Recovery Status</option>
+      </select>
+    </div>
+    <div class="col-md-1 d-grid">
+      <button class="btn btn-sm btn-primary" id="histApplyBtn" type="button">Filter</button>
+    </div>
+  </div>
+</div>
+
+<div class="sentinel-card">
+  <div class="table-responsive">
+    <table class="sentinel-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Website</th>
+          <th>Error Type</th>
+          <th>Incident Time</th>
+          <th>AI Root Cause</th>
+          <th>Recommended Recovery</th>
+          <th>Decision</th>
+          <th>Recovery Result</th>
+          <th>Verified At</th>
+          <th>Inspect</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody">
+        <tr><td colspan="10" class="text-center text-secondary py-4">Loading incident history...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Reuse Incident Detail Modal -->
+<div class="modal fade" id="incidentDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="incidentDetailTitle">Incident Record</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="incidentDetailBody">Loading...</div>
+      <div class="modal-footer" id="incidentDetailFooter">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/incidents.js') }}"></script>
+{% endblock %}

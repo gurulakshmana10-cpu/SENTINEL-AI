@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Voice Assistant{% endblock %}
+{% block page_title %}Sentinel Assistant (Voice &amp; Chat){% endblock %}
+{% block page_subtitle %}Speak or type to query live monitoring diagnostics powered by Adaption AI{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="sentinel-card">
+      <!-- Assistant Header -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom border-secondary-subtle">
+        <div class="d-flex align-items-center gap-3">
+          <div class="brand-icon" style="width:44px;height:44px;">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div>
+            <h6 class="mb-0 fw-semibold">Sentinel Assistant</h6>
+            <small class="text-secondary" id="assistantStatusLabel">Adaption AI (qwen3.5-397b) • Browser Speech Ready</small>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-outline-info" id="assistantSpeakToggleBtn" type="button" title="Toggle spoken AI replies">
+            <i class="bi bi-volume-up-fill me-1"></i><span id="assistantSpeakLabel">Auto-Speak On</span>
+          </button>
+          <button class="btn btn-sm btn-outline-warning" id="assistantStopSpeakBtn" type="button">
+            <i class="bi bi-stop-circle me-1"></i>Stop Speaking
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" id="assistantMuteBtn" type="button">
+            <i class="bi bi-volume-mute me-1"></i><span id="assistantMuteLabel">Mute</span>
+          </button>
+          <button class="btn btn-sm btn-outline-danger" id="clearChatBtn" type="button">
+            <i class="bi bi-trash me-1"></i>Clear Chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Unsupported Browser Banner (shown dynamically if SpeechRecognition unsupported) -->
+      <div class="alert alert-secondary small py-2 d-none" id="speechUnsupportedBanner">
+        <i class="bi bi-info-circle me-1"></i>Browser speech recognition is unavailable in this browser. Text chat and speech output remain fully functional.
+      </div>
+
+      <!-- Listening Banner -->
+      <div class="alert alert-danger small py-2 d-none d-flex align-items-center justify-content-between" id="listeningBanner">
+        <span><span class="pulse-dot red me-2"></span>Listening... Speak your question clearly.</span>
+        <button class="btn btn-sm btn-outline-light py-0" id="stopListeningBannerBtn" type="button">Stop</button>
+      </div>
+
+      <!-- Chat Message History -->
+      <div class="chat-container mb-3" id="assistantChatArea">
+        <div class="empty-state my-auto">
+          <i class="bi bi-chat-dots"></i>
+          <div>Ask Sentinel Assistant about website health, active incidents, or recovery status.</div>
+        </div>
+      </div>
+
+      <!-- Input Bar -->
+      <form id="assistantChatForm" class="d-flex gap-2 align-items-center">
+        <button class="btn btn-outline-danger" id="micToggleBtn" type="button" title="Start/Stop Voice Input">
+          <i class="bi bi-mic-fill" id="micIcon"></i>
+        </button>
+        <input type="text" class="form-control" id="assistantTextInput" placeholder="Ask Sentinel AI (e.g. 'Why is my website down?')" autocomplete="off" maxlength="2000">
+        <button class="btn btn-primary px-4" id="assistantSendBtn" type="submit">
+          <i class="bi bi-send-fill me-1"></i>Send
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Prompts & Voice Info -->
+  <div class="col-lg-4">
+    <div class="sentinel-card mb-3">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-lightning-charge-fill me-2 text-warning"></i>Quick Diagnostic Prompts</h6>
+      <div class="d-grid gap-2">
+        <button class="btn btn-outline-secondary text-start btn-sm quick-prompt-btn" type="button">Why is my website down?</button>
+        <button class="btn btn-outline-secondary text-start btn-sm quick-prompt-btn" type="button">What should I do now?</button>
+        <button class="btn btn-outline-secondary text-start btn-sm quick-prompt-btn" type="button">Has the website recovered?</button>
+        <button class="btn btn-outline-secondary text-start btn-sm quick-prompt-btn" type="button">Summarize all active incidents and pending approvals.</button>
+      </div>
+    </div>
+
+    <div class="sentinel-card">
+      <h6 class="fw-semibold mb-2"><i class="bi bi-shield-lock-fill me-2 text-info"></i>Voice Security &amp; Architecture</h6>
+      <p class="small text-secondary mb-2">
+        <strong>Speech-to-Text &amp; Text-to-Speech:</strong> Handled locally by your browser's Web Speech API. Microphone permission is requested only when you click the microphone button.
+      </p>
+      <p class="small text-secondary mb-0">
+        <strong>Intelligence:</strong> Powered by Adaption Labs (<code>qwen3.5-397b</code>) using live SQLite telemetry. Voice commands can never approve or execute recovery actions.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Incident Management{% endblock %}
+{% block page_title %}Incident Management{% endblock %}
+{% block page_subtitle %}Automatic failure detection, diagnostic logs, and Adaption AI triage{% endblock %}
+
+{% block content %}
+<div class="sentinel-card">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h6 class="mb-0 fw-semibold"><i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>Detected Incidents</h6>
+    <div class="d-flex flex-wrap gap-2">
+      <input type="text" class="form-control form-control-sm" id="incSearchInput" placeholder="Search website or error..." style="width: 220px;">
+      <select class="form-select form-select-sm" id="incStatusFilter" style="width: 170px;">
+        <option value="">All Recovery Statuses</option>
+        <option value="waiting_approval">Waiting Approval</option>
+        <option value="approved">Approved</option>
+        <option value="in_progress">In Progress</option>
+        <option value="recovered">Recovered</option>
+        <option value="rejected">Rejected</option>
+        <option value="failed">Failed</option>
+        <option value="manual_required">Manual Required</option>
+      </select>
+      <button class="btn btn-sm btn-outline-info" id="refreshIncidentsBtn" type="button">
+        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="sentinel-table">
+      <thead>
+        <tr>
+          <th>Incident ID</th>
+          <th>Website Name</th>
+          <th>Error Type</th>
+          <th>Detected Time</th>
+          <th>AI Analysis Status</th>
+          <th>Recommended Recovery</th>
+          <th>Approval Status</th>
+          <th>Recovery Status</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="incidentsTableBody">
+        <tr><td colspan="9" class="text-center text-secondary py-4">Loading incidents...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Incident Details Modal -->
+<div class="modal fade" id="incidentDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="incidentDetailTitle">Incident Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="incidentDetailBody">Loading...</div>
+      <div class="modal-footer" id="incidentDetailFooter">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/incidents.js') }}"></script>
+{% endblock %}

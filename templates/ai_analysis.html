@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}AI Analysis{% endblock %}
+{% block page_title %}Adaption AI Incident Analysis{% endblock %}
+{% block page_subtitle %}Root cause diagnosis and recovery recommendations powered by Adaption Labs (qwen3.5-397b){% endblock %}
+
+{% block content %}
+<div class="sentinel-card mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h6 class="mb-1 fw-semibold"><i class="bi bi-cpu-fill me-2 text-info"></i>Adaption Labs Engine Status</h6>
+      <div class="small text-secondary" id="aiEngineStatusText">Checking Adaption AI configuration...</div>
+    </div>
+    <button class="btn btn-sm btn-outline-info" id="testAdaptionConnBtn" type="button">
+      <i class="bi bi-plug-fill me-1"></i>Test Adaption Connectivity
+    </button>
+  </div>
+</div>
+
+<div id="aiAnalysesContainer" class="row g-3">
+  <div class="col-12">
+    <div class="sentinel-card text-center text-secondary py-5">Loading AI analyses...</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/incidents.js') }}"></script>
+{% endblock %}
