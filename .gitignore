@@ -1,19 +1,26 @@
+# Environment variables and secrets
 .env
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache files
 __pycache__/
 *.pyc
 *.pyo
-instance/*.db
-instance/*.sqlite
-.venv/
-venv/
-.pytest_cache/
-*.log
-.DS_Store
 
-.env
-.venv/
-venv/
-__pycache__/.pytest_cache/
+# Pytest cache
+.pytest_cache/
+
+# Database files
 instance/
 *.db
+*.sqlite
 *.sqlite3
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
